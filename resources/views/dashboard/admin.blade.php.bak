@@ -1,0 +1,26 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="text-xl font-bold">Admin Dashboard</h2>
+    </x-slot>
+
+    <div class="p-6 space-y-4">
+
+        <div class="flex gap-4">
+            <a href="{{ route('invite.create') }}"
+               class="px-4 py-2 bg-green-600 text-white rounded">
+                + Invite Member
+            </a>
+
+            <a href="{{ route('short-urls.index') }}"
+               class="px-4 py-2 bg-blue-600 text-white rounded">
+                View Short URLs
+            </a>
+        </div>
+
+        <div class="bg-yellow-50 border p-4 rounded">
+            ⚠️ You cannot create short URLs.  
+            You can only view URLs created by other companies.
+        </div>
+
+    </div>
+</x-app-layout>

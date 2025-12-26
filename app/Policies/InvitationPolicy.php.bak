@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+use App\Models\Invitation;
+
+class InvitationPolicy
+{
+    public function invite(User $user, string $roleName): bool
+    {
+        // SuperAdmin: can invite Admin ONLY (new company)
+        if ($user->hasRole('SuperAdmin')) {
+            return $roleName === 'Admin';
+        }
+
+        // Company Admin: can invite Sales or Manager ONLY
+        if ($user->hasRole('Admin')) {
+            return in_array($roleName, ['Sales', 'Manager']);
+        }
+
+        // Everyone else cannot invite
+        return false;
+    }
+}

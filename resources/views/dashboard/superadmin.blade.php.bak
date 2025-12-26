@@ -1,0 +1,35 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="text-xl font-bold">Super Admin Dashboard</h2>
+    </x-slot>
+
+    <div class="p-6 space-y-6">
+
+        <div class="flex justify-between items-center">
+            <h3 class="text-lg font-semibold">Companies</h3>
+
+            <a href="{{ route('invite.create') }}"
+               class="px-4 py-2 bg-blue-600 text-white rounded">
+                + Create Company & Invite Admin
+            </a>
+        </div>
+
+        <table class="w-full border">
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="border p-2">Company</th>
+                    <th class="border p-2">Users</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($companies as $company)
+                    <tr>
+                        <td class="border p-2">{{ $company->name }}</td>
+                        <td class="border p-2 text-center">{{ $company->users_count }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+    </div>
+</x-app-layout>

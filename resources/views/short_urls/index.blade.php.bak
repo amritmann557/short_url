@@ -1,0 +1,32 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800">
+            Short URLs
+        </h2>
+    </x-slot>
+
+    <div class="p-6">
+        <table class="w-full border">
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="border p-2">Code</th>
+                    <th class="border p-2">Original URL</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($urls as $url)
+                    <tr>
+                        <td class="border p-2">{{ $url->code }}</td>
+                        <td class="border p-2">{{ $url->original_url }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="2" class="border p-4 text-center text-gray-500">
+                            No URLs available
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</x-app-layout>

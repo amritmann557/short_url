@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Invitation;
+use App\Models\Company;
+use App\Models\Role;
+use App\Models\User;
+use App\Notifications\InvitationNotification;
+use Illuminate\Http\Request;
+
+class InvitationController extends Controller
+{
+    public function index()
+    {
+        return view('invitations.index', [
+            'invitations' => Invitation::latest()->get()
+        ]);
+    }
+
+    public function create()
+    {
+        return view('invitations.create', [
+            'roles' => Role::all()
+        ]);
+    }
+
+    public function store(Request $request)
+	{
+		$request->validate([
+			'email'=>'required|email',
+			'role'=>'required',
+			'company_name'=>'nullable'
+		]);
+
+		$inviter = auth()->user();
+		$role = Role::where('name',$request->role)->firstOrFail();
+
+		if ($inviter->hasRole('SuperAdmin')) {
+			$company = Company::create(['name'=>$request->company_name]);
+		} else {
+			$company = $inviter->company;
+		}
+
+		$invitation = Invitation::create([
+			'email'=>$request->email,
+			'company_id'=>$company->id,
+			'role_id'=>$role->id,
+			'invited_by'=>$inviter->id,
+		]);
+
+		// 📧 send email
+		\Notification::route('mail', $invitation->email)
+			->notify(new InvitationNotification($invitation));
+
+		return back()->with('success','Invitation sent');
+	}
+	
+	public function complete(Request $request, string $token)
+	{
+		$invitation = Invitation::where('token',$token)
+			->whereNull('accepted_at')
+			->where('expires_at','>',now())
+			->firstOrFail();
+
+		$request->validate([
+			'name'=>'required',
+			'password'=>'required|confirmed|min:6'
+		]);
+
+		$user = User::create([
+			'name'=>$request->name,
+			'email'=>$invitation->email,
+			'password'=>bcrypt($request->password),
+			'company_id'=>$invitation->company_id
+		]);
+
+		$user->roles()->attach($invitation->role_id);
+
+		$invitation->update([
+			'accepted_at'=>now()
+		]);
+
+		return redirect('/login')->with('success','Account created. Please login.');
+	}
+}

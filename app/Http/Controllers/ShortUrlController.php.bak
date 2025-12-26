@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ShortUrl;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
+class ShortUrlController extends Controller
+{
+    use AuthorizesRequests; // ✅ THIS IS THE FIX
+
+    public function index()
+    {
+        $this->authorize('viewAny', ShortUrl::class);
+
+        $user = Auth::user();
+
+        if ($user->hasRole('Admin')) {
+            $urls = ShortUrl::where('company_id', '!=', $user->company_id)->get();
+        } elseif ($user->hasRole('Member')) {
+            $urls = ShortUrl::where('created_by', '!=', $user->id)->get();
+        } else {
+            $urls = ShortUrl::all();
+        }
+
+        return view('short_urls.index', compact('urls'));
+    }
+
+    public function create()
+    {
+        $this->authorize('create', ShortUrl::class);
+        return view('short_urls.create');
+    }
+
+    public function store(Request $request)
+	{
+		$this->authorize('create', ShortUrl::class);
+
+		// generate short url
+	}
+}

@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+use App\Models\ShortUrl;
+
+class ShortUrlPolicy
+{
+    
+    public function create(User $user): bool
+    {
+        // ONLY Sales & Manager can create
+        return $user->hasRole('Admin') || $user->hasRole('Member');
+    }
+
+    public function viewAny(User $user): bool
+    {
+        // Everyone except SuperAdmin can view some list
+        return ! $user->hasRole('SuperAdmin');
+    }
+}

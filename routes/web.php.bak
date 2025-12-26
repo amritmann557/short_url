@@ -1,0 +1,44 @@
+<?php
+use App\Http\Controllers\ShortUrlController;
+use App\Http\Controllers\InvitationController;
+use App\Models\Company;
+use App\Models\ShortUrl;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+
+        if ($user->hasRole('SuperAdmin')) {
+            return view('dashboard.superadmin', [
+                'companies'=>Company::withCount('users')->get()
+            ]);
+        }
+
+        if ($user->hasRole('Admin')) {
+            return view('dashboard.admin');
+        }
+
+        if ($user->hasRole('Member')) {
+            return view('dashboard.member');
+        }
+
+        abort(403);
+    })->name('dashboard');
+
+    Route::get('/short-urls',[ShortUrlController::class,'index'])
+        ->middleware('can:viewAny,App\Models\ShortUrl')
+        ->name('short-urls.index');
+
+    Route::post('/short-urls',[ShortUrlController::class,'store']);
+
+    Route::get('/invite',[InvitationController::class,'index'])->name('invite.index');
+    Route::get('/invite/create',[InvitationController::class,'create'])->name('invite.create');
+    Route::post('/invite',[InvitationController::class,'store']);
+	Route::get('/invitations/accept/{token}', [InvitationController::class,'accept']);
+Route::post('/invitations/accept/{token}', [InvitationController::class,'complete']);
+
+});
+
+require __DIR__.'/auth.php';

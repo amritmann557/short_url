@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class InvitationNotification extends Notification
+{
+    use Queueable;
+
+    public function __construct(public $invitation) {}
+
+    public function via($notifiable)
+    {
+        return ['mail'];
+    }
+
+    public function toMail($notifiable)
+    {
+        return (new MailMessage)
+            ->subject('You are invited')
+            ->line('You have been invited to join a company.')
+            ->action('Accept Invitation', url('/invite/'.$this->invitation->token));
+    }
+}
